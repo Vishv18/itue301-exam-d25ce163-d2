@@ -1,4 +1,5 @@
 require("dotenv").config();
+require("./listeners/reminderListener");
 
 const express = require("express");
 const cors = require("cors");

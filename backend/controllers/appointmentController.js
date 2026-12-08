@@ -1,6 +1,7 @@
 const Appointment = require("../models/Appointment");
 const Doctor = require("../models/Doctor");
 const crypto = require("crypto");
+const appointmentEvents = require("../events/appointmentEvents");
 
 async function bookAppointment(req, res, next) {
     try {
@@ -50,12 +51,20 @@ async function bookAppointment(req, res, next) {
             status: "booked"
         });
 
+        appointmentEvents.emit("appointment-booked", {
+            appointmentNo: appointment.appointmentNo,
+            doctorName: doctor.name,
+            date: appointment.date,
+            timeSlot: appointment.timeSlot
+        });
+
         res.status(201).json({
             success: true,
             message: "Appointment booked successfully",
             appointmentNo: appointment.appointmentNo,
             appointment
         });
+
     } catch (error) {
         next(error);
     }
@@ -73,6 +82,7 @@ async function getMyAppointments(req, res, next) {
             success: true,
             appointments
         });
+
     } catch (error) {
         next(error);
     }
@@ -117,6 +127,7 @@ async function cancelAppointment(req, res, next) {
             message: "Appointment cancelled",
             appointment
         });
+
     } catch (error) {
         next(error);
     }
@@ -158,6 +169,7 @@ async function updateStatus(req, res, next) {
             message: "Status updated successfully",
             appointment
         });
+
     } catch (error) {
         next(error);
     }

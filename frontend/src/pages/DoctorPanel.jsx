@@ -1,0 +1,1 @@
+export default function DoctorPanel(){return <section className="form-card"><h1>Doctor Panel</h1><h3>Appointment Status Updates</h3><p>Manage patient visits and consultation progress.</p><p>Booked to Checked-in to In-consultation to Completed</p></section>;}
