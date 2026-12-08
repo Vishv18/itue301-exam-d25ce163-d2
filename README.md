@@ -1,292 +1,293 @@
-\# MediSlot Clinic Appointment Booking System
+# MediSlot - Clinic Appointment Booking System
 
+## Student Details
 
+- Roll Number: d25ce163
+- Batch: D2
+- Subject: ITUE301 - Advanced Web Development Frameworks
+- Examination: Set B
+- University: CHARUSAT
 
-ITUE301 - Advanced Web Development Frameworks
+## 1. Project Overview
 
+MediSlot is a full-stack clinic appointment booking system. It allows patients to register, log in, book appointments, view their appointments and cancel bookings.
 
+The system prevents duplicate bookings, calculates consultation fees, supports appointment status updates and improves performance using caching, lazy loading and asynchronous event processing.
 
-\- Roll Number: d25ce163
+## 2. Technology Stack
 
-\- Batch: D2
+| Technology | Purpose |
+|---|---|
+| React | Frontend development |
+| Vite | Development and production build |
+| React Router | Client-side routing |
+| Axios | API communication |
+| Node.js | Backend runtime |
+| Express.js | REST API development |
+| MongoDB | Database |
+| Mongoose | Database schemas and validation |
+| JWT | Authentication |
+| bcrypt | Password hashing |
+| node-cache | In-memory caching |
+| EventEmitter | Asynchronous reminder processing |
 
-\- Examination Set: B
+## 3. Project Structure
 
+- frontend/
+  - src/components/
+  - src/pages/
+  - src/context/
+  - src/services/
+  - src/App.jsx
+- backend/
+  - config/
+  - controllers/
+  - models/
+  - routes/
+  - middleware/
+  - events/
+  - listeners/
+  - server.js
 
+## 4. Installation and Setup
 
-\## Project Overview
+### Clone Repository
 
-
-
-MediSlot is a clinic appointment booking system where patients can register, log in, book appointments, view appointments and cancel bookings. Doctors can update their availability and appointment status through protected APIs.
-
-
-
-\## Technology Stack
-
-
-
-\- Frontend: React, Vite, React Router, Axios
-
-\- Backend: Node.js, Express.js
-
-\- Database: MongoDB, Mongoose
-
-\- Authentication: JWT, bcrypt
-
-\- Caching: node-cache
-
-\- Background processing: Node.js EventEmitter
-
-
-
-\## Backend Setup
-
-
-
-1\. Open the backend directory.
-
-2\. Run `npm install`.
-
-3\. Create a `.env` file using `.env.example`.
-
-4\. Configure the following variables:
-
-
-
+```bash
+git clone https://github.com/Vishv18/itue301-exam-d25ce163-d2.git
+cd itue301-exam-d25ce163-d2
 ```
 
+### Backend Setup
+
+```bash
+cd backend
+npm install
+```
+
+Create a `.env` file using `.env.example` and configure:
+
+```env
 PORT=5000
-
-MONGO\_URI=mongodb://127.0.0.1:27017/medislot
-
-JWT\_SECRET=your\_secure\_secret
-
+MONGO_URI=mongodb://127.0.0.1:27017/medislot
+JWT_SECRET=your_secure_jwt_secret
 ```
 
+Start the backend:
 
-
-5\. Start MongoDB.
-
-6\. Run `npm start`.
-
-
-
-The backend runs at http://localhost:5000.
-
-
-
-\## Frontend Setup
-
-
-
-1\. Open the frontend directory.
-
-2\. Run `npm install`.
-
-3\. Create a `.env` file containing:
-
-
-
+```bash
+npm start
 ```
 
-VITE\_API\_URL=http://localhost:5000/api/v1
+Backend URL: http://localhost:5000
 
+### Frontend Setup
+
+Open another terminal from the project root:
+
+```bash
+cd frontend
+npm install
 ```
 
+Create a `.env` file:
 
+```env
+VITE_API_URL=http://localhost:5000/api/v1
+```
 
-4\. Run `npm run dev`.
+Start the frontend:
 
+```bash
+npm run dev
+```
 
+Frontend URL: http://localhost:5173
 
-Open http://localhost:5173.
+### Production Build
 
+```bash
+npm run build
+npm run preview
+```
 
+Production preview URL: http://localhost:4173
 
-\## MongoDB Setup
+## 5. MongoDB Setup
 
+1. Install and start MongoDB Community Server.
+2. Open MongoDB Compass.
+3. Connect to `mongodb://127.0.0.1:27017`.
+4. Use the database named `medislot`.
+5. The application uses the following collections:
+   - User
+   - Doctor
+   - Appointment
 
+### Initial Doctor Records
 
-Create a database named `medislot` using MongoDB Compass or mongosh.
+| Name | Specialization | Consultation Fee | Initial Availability |
+|---|---|---:|---|
+| Dr. Mehta | Cardiology | 500 | True |
+| Dr. Shah | Dermatology | 800 | True |
+| Dr. Patel | Orthopedics | 1000 | False |
 
+Insert these doctor records using the seed script or MongoDB Compass.
 
+### Doctor Account Setup
 
-The application uses three collections:
+Register a new account through the application. Open the User collection in MongoDB Compass and change the registered account's role to `doctor`.
 
+The public registration API always assigns the patient role.
 
+## 6. Frontend Routes
 
-\- User
+| Route | Page | Access |
+|---|---|---|
+| / | LoginPage | Public |
+| /book | BookAppointmentPage | Authenticated |
+| /my-appointments | MyAppointmentsPage | Authenticated |
+| /doctor | DoctorPanel | Doctor only |
 
-\- Doctor
+The application uses AuthContext to manage authentication globally. AppointmentCard is a reusable component that displays appointment information, status badges and cancellation controls.
 
-\- Appointment
+## 7. REST API Endpoints
 
-
-
-Seed at least three doctors with valid consultation fees. At least one doctor must be unavailable.
-
-
-
-Register a user through the application and change its role to `doctor` directly in MongoDB to test doctor-only endpoints.
-
-
-
-\## REST API Endpoints
-
-
+Base URL: `http://localhost:5000/api/v1`
 
 | Method | Endpoint | Access |
-
 |---|---|---|
+| POST | /auth/register | Public |
+| POST | /auth/login | Public |
+| GET | /doctors | Public |
+| PATCH | /doctors/:id | Doctor |
+| POST | /appointments | Patient |
+| GET | /appointments/my | Patient |
+| PATCH | /appointments/:id/cancel | Appointment owner |
+| PATCH | /appointments/:id/status | Doctor |
 
-| POST | /api/v1/auth/register | Public |
+Protected endpoints require a valid Bearer JWT.
 
-| POST | /api/v1/auth/login | Public |
+## 8. Richardson Maturity Model
 
-| GET | /api/v1/doctors | Public |
+The API achieves Level 2 of the Richardson Maturity Model because it uses resource-oriented URLs, HTTP methods and appropriate HTTP status codes.
 
-| PATCH | /api/v1/doctors/:id | Doctor |
+It does not achieve Level 3 because hypermedia controls are not implemented.
 
-| POST | /api/v1/appointments | Patient |
+## 9. Middleware
 
-| GET | /api/v1/appointments/my | Patient |
+| Middleware | Purpose |
+|---|---|
+| requestLogger | Logs requests, response status and response time |
+| authGuard | Verifies JWT authentication |
+| authorize | Checks user permissions |
+| validateAppointment | Validates appointment request data |
+| errorHandler | Returns structured error responses |
 
-| PATCH | /api/v1/appointments/:id/cancel | Owner |
+## 10. Database Design
 
-| PATCH | /api/v1/appointments/:id/status | Doctor |
+### User
 
+Stores name, email, hashed password, phone and role.
 
+### Doctor
 
-\## Richardson Maturity Model
+Stores name, specialization, consultation fee and availability.
 
+### Appointment
 
+Stores appointment number, patient reference, doctor reference, date, time slot, visit type, fee and status.
 
-The API reaches Level 2 because it uses resource-based URLs, HTTP methods and meaningful HTTP status codes.
+All three schemas use timestamps.
 
+Appointment indexes:
 
+- doctorId, date, timeSlot
+- patientId, date (descending)
 
-It does not implement Level 3 because hypermedia links are not included in API responses.
+## 11. Business Rules
 
+- Unavailable doctors cannot receive new bookings.
+- Duplicate active bookings for the same doctor, date and time slot return HTTP 409.
+- In-person visits use the doctor's full consultation fee.
+- Video visits cost 80% of the consultation fee, rounded to the nearest rupee.
+- Only booked appointments can be cancelled.
+- Cancelled appointment slots can be booked again.
+- Appointment fees are calculated on the server.
+- Appointment status updates must follow the correct sequence.
 
+Status sequence:
 
-\## Lazy Loading Performance
+```text
+booked -> checked-in -> in-consultation -> completed
+```
 
+## 12. Lazy Loading Performance
 
+DoctorPanel is loaded using React.lazy and Suspense.
 
-| Build | Main JS Size | Gzip Size |
+### Production Build Measurements
 
+| Build | Main JavaScript Bundle | Gzip Size |
 |---|---:|---:|
-
 | Before lazy loading | 331.97 kB | 108.51 kB |
-
 | After lazy loading | 332.93 kB | 108.95 kB |
 
+Separate DoctorPanel chunk: 0.38 kB.
 
+The main bundle increased by approximately 0.29%. The DoctorPanel component is small, and lazy-loading runtime overhead can explain the slight increase. The separate chunk allows doctor-specific code to be downloaded only when the doctor route is accessed.
 
-The lazy-loaded DoctorPanel generates a separate JavaScript chunk of 0.38 kB.
+## 13. Caching
 
+The GET /api/v1/doctors endpoint uses node-cache with a TTL of 60 seconds.
 
+- X-Cache: MISS means data was retrieved from MongoDB.
+- X-Cache: HIT means data was retrieved from memory.
+- Updating doctor availability invalidates the cached doctor list.
 
-The main bundle increased slightly due to additional lazy-loading runtime overhead. However, the DoctorPanel code is deferred until the doctor route is accessed.
-
-
-
-\## Cache Performance
-
-
-
-The doctor list is cached using node-cache with a TTL of 60 seconds.
-
-
-
-Preliminary PowerShell measurements:
-
-
+### Preliminary PowerShell Measurements
 
 | Request | Cache Status | Response Time |
-
 |---|---|---:|
-
 | 1 | MISS | 53 ms |
-
 | 2 | HIT | 14 ms |
-
 | 3 | HIT | 15 ms |
 
+Average HIT response time: 14.5 ms.
 
+The preliminary measurements show a 72.64% reduction in response time compared with the measured cache miss.
 
-Average HIT time: 14.5 ms.
-
-
-
-The preliminary measurements show a 72.64% response-time reduction compared with the measured MISS.
-
-
-
-\### Postman Measurements
-
-
+### Postman Performance Measurements
 
 | Attempt | MISS (ms) | HIT (ms) |
-
 |---|---:|---:|
-
 | 1 | Pending | Pending |
-
 | 2 | Pending | Pending |
-
 | 3 | Pending | Pending |
-
 | Average | Pending | Pending |
 
+Final interpretation: Pending Postman measurements.
 
+## 14. Event-Driven Asynchronous Processing
 
-Replace pending values with actual Postman measurements before submission.
+The application uses a custom EventEmitter class to handle appointment booking events.
 
+When an appointment is saved, the backend emits an appointment-booked event containing the appointment details.
 
+The reminder listener simulates an SMS reminder using a two-second asynchronous delay. The booking API returns HTTP 201 without waiting for the reminder to complete.
 
-Updating doctor availability invalidates the cache. The next GET request returns MISS and retrieves updated data from MongoDB.
+Listener errors are caught and logged.
 
+## 15. Scaling Analysis
 
+With three backend instances, local node-cache values can become inconsistent; a shared Redis cache should be used.
 
-\## Event-Driven Processing
+In-process EventEmitter events are not durable or shared between instances; a persistent message queue such as RabbitMQ or BullMQ should be used.
 
+Concurrent bookings can pass the slot-clash check simultaneously; an atomic booking operation with a database-enforced unique active-slot constraint should be added.
 
+Shared external services help maintain stateless backend instances behind a load balancer.
 
-A custom EventEmitter emits an appointment-booked event after an appointment is saved.
+## 16. Conclusion
 
-
-
-The reminder listener simulates an SMS reminder using a two-second asynchronous delay. The booking API returns HTTP 201 without waiting for the reminder to finish.
-
-
-
-\## Scaling Analysis
-
-
-
-\- With three backend instances, local node-cache values may become inconsistent. Use shared Redis caching.
-
-\- In-process EventEmitter events are not shared or durable across instances. Use a persistent message queue such as RabbitMQ or BullMQ.
-
-\- Simultaneous bookings can pass the slot-clash check before either request saves. Use an atomic booking operation backed by a database uniqueness constraint for active slots.
-
-\- Shared external services allow backend instances to remain stateless and operate consistently behind a load balancer.
-
-
-
-\## Business Rules
-
-
-
-\- Duplicate active appointments for the same doctor, date and time slot are rejected.
-
-\- Video appointments cost 80% of the consultation fee.
-
-\- Only booked appointments can be cancelled.
-
-\- Appointment status moves forward from booked to checked-in, in-consultation and completed.
-
-\- Cancelled slots can be booked again.
-
+MediSlot implements a full-stack appointment management system using React, Express and MongoDB. It demonstrates component-based architecture, REST APIs, authentication, database validation, caching, lazy loading and asynchronous background processing.
